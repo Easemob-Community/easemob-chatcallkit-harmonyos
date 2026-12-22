@@ -7,7 +7,7 @@ export class CallKitWindow {
       currentWindow.setWindowSystemBarProperties({
         statusBarColor: isVideoCall ? '#FF000000' : '#66000000',
         navigationBarColor: isVideoCall ? '#FF000000' : '#66000000',
-        statusBarContentColor: isVideoCall ? '#FFFFFFFF' : '#FF000000',
+        statusBarContentColor: '#FFFFFFFF',
         navigationBarContentColor: isVideoCall ? '#FFFFFFFF' : '#FF000000'
       });
     }).catch((error: Object) => {

@@ -22,17 +22,14 @@ export struct VideoCallControls {
 
   @Builder
   controlButton(icon: Resource, label: ResourceStr, active: boolean, onAction: () => void) {
-    Column() {
-      CallControlButton({ icon: icon, label: label, active: active, onClickAction: onAction })
-    }
-    .layoutWeight(1)
+    CallControlButton({ icon: icon, label: label, active: active, onClickAction: onAction })
   }
 
   build() {
     Column() {
-      Row() {
-        this.controlButton(this.frontCamera ? $r('app.media.callkit_camera_front') : $r('app.media.callkit_camera_back'),
-          $r('app.string.callkit_flip'), false, this.onFlip)
+      Row({ space: 8 }) {
+        this.controlButton($r('app.media.callkit_camera_back'),
+          $r('app.string.callkit_flip'), true, this.onFlip)
         this.controlButton(this.localMicMute ? $r('app.media.callkit_mic_off') : $r('app.media.callkit_mic_on'),
           this.localMicMute ? $r('app.string.callkit_mike_off') : $r('app.string.callkit_mike_on'),
           !this.localMicMute, this.onMic)
@@ -43,10 +40,14 @@ export struct VideoCallControls {
           this.localVideoMute ? $r('app.string.callkit_camera_off') : $r('app.string.callkit_camera_on'),
           !this.localVideoMute, this.onCamera)
         if (!this.incoming) {
-          this.controlButton($r('app.media.callkit_end'), $r('app.string.callkit_end'), false, this.onEnd)
+          CallControlButton({
+            icon: $r('app.media.callkit_end'), label: $r('app.string.callkit_end'), largeIcon: true,
+            onClickAction: this.onEnd
+          })
         }
       }
-      .width('100%')
+      .width('94%')
+      .justifyContent(FlexAlign.SpaceEvenly)
       .margin({ top: 20 })
 
       if (this.incoming) {
@@ -87,10 +88,7 @@ export struct VoiceCallControls {
 
   @Builder
   voiceControlButton(icon: Resource, label: ResourceStr, active: boolean, largeIcon: boolean, onAction: () => void) {
-    Column() {
-      CallControlButton({ icon: icon, label: label, active: active, largeIcon: largeIcon, onClickAction: onAction })
-    }
-    .layoutWeight(1)
+    CallControlButton({ icon: icon, label: label, active: active, largeIcon: largeIcon, onClickAction: onAction })
   }
 
   build() {
@@ -109,7 +107,7 @@ export struct VoiceCallControls {
       .justifyContent(FlexAlign.SpaceBetween)
       .margin({ top: 50, bottom: 50 })
     } else {
-      Row() {
+      Row({ space: 12 }) {
         this.voiceControlButton(this.localMicMute ? $r('app.media.callkit_mic_off') : $r('app.media.callkit_mic_on'),
           this.localMicMute ? $r('app.string.callkit_mike_off') : $r('app.string.callkit_mike_on'),
           !this.localMicMute, false, this.onMic)
@@ -118,7 +116,8 @@ export struct VoiceCallControls {
           this.speakerOn ? $r('app.string.callkit_speaker_on') : $r('app.string.callkit_speaker_off'),
           this.speakerOn, false, this.onSpeaker)
       }
-      .width('100%')
+      .width('88%')
+      .justifyContent(FlexAlign.SpaceEvenly)
       .margin({ top: 50, bottom: 50 })
     }
   }
