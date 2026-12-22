@@ -30,7 +30,7 @@ export struct MultiCallPage {
     this.appeared = true;
     CallKitEvents.subscribe(this.stateListener);
     CallKitClient.rtcManager.initializeEngine();
-    CallKitWindow.updateForCall(getContext(this), true);
+    CallKitWindow.updateForCall(getContext(this));
     this.refreshState();
     CallKitClient.cache.getGroupInfoById(CallKitClient.groupId).then((group) => {
       if (group) {

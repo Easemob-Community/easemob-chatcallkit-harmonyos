@@ -30,7 +30,7 @@ export struct SingleCallPage {
     this.appeared = true;
     CallKitEvents.subscribe(this.stateListener);
     CallKitClient.rtcManager.initializeEngine();
-    CallKitWindow.updateForCall(getContext(this), this.callType === CallType.SINGLE_VIDEO_CALL);
+    CallKitWindow.updateForCall(getContext(this));
     this.refreshState();
     CallKitClient.cache.getUserInfoById(CallKitClient.fromUserId).then((user) => {
       this.remoteUser = user;

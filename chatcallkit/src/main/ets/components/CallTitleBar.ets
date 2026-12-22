@@ -73,6 +73,5 @@ export struct CallTitleBar {
     .width('100%')
     .height(this.statusBarHeight + 48)
     .padding({ top: this.statusBarHeight })
-    .backgroundColor('#80000000')
   }
 }

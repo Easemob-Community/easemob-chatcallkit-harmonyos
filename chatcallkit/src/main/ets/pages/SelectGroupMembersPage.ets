@@ -3,6 +3,7 @@ import { CallKitClient } from '../CallKitClient';
 import { CallKitUserInfo } from '../bean/CallKitUserInfo';
 import { CallType } from '../bean/CallType';
 import { Constant } from '../bean/Constant';
+import { CallKitWindow } from '../utils/CallKitWindow';
 
 @ComponentV2
 export struct SelectGroupMembersPage {
@@ -14,10 +15,19 @@ export struct SelectGroupMembersPage {
   private newCall: boolean = false;
 
   aboutToAppear(): void {
+    if (CallKitWindow.isCallActive()) {
+      CallKitWindow.updateForLightPage(getContext(this));
+    }
     this.newCall = CallKitClient.rtcManager.participants.length === 0;
     this.existingMembers = this.newCall ? [CallKitClient.getCurrentUserID()] :
       CallKitClient.rtcManager.participants.map((user) => user.userId);
     this.loadMembers();
+  }
+
+  aboutToDisappear(): void {
+    if (CallKitWindow.isCallActive()) {
+      CallKitWindow.updateForCall(getContext(this));
+    }
   }
 
   private async loadMembers(): Promise<void> {
