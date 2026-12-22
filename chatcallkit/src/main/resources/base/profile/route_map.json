@@ -1,0 +1,28 @@
+{
+  "routerMap": [
+    {
+      "name": "SingleCallPage",
+      "pageSourceFile": "src/main/ets/pages/SingleCallPage.ets",
+      "buildFunction": "SingleCallPageBuilder",
+      "data": {
+        "description": "One-to-one audio and video call"
+      }
+    },
+    {
+      "name": "MultiCallPage",
+      "pageSourceFile": "src/main/ets/pages/MultiCallPage.ets",
+      "buildFunction": "MultiCallPageBuilder",
+      "data": {
+        "description": "Group audio and video call"
+      }
+    },
+    {
+      "name": "SelectGroupMembersPage",
+      "pageSourceFile": "src/main/ets/pages/SelectGroupMembersPage.ets",
+      "buildFunction": "SelectGroupMembersPageBuilder",
+      "data": {
+        "description": "Select group members for a call"
+      }
+    }
+  ]
+}

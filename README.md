@@ -1,230 +1,68 @@
-# ChatUIKit
+# Easemob ChatCallKit HarmonyOS
 
-<Toc />
+环信 HarmonyOS 音视频通话组件，支持一对一视频、一对一语音和群视频通话。
 
-利用环信单群聊 UIKit，你可以轻松实现单群和群聊。本文介绍如何快速实现在单聊和群聊会话中发送消息。
+## 模块
 
-## 前提条件
+- `chatcallkit`：独立 HAR 模块，包名 `@easemob/chatcallkit`，包含通话信令、RTC、系统来电、音频策略和通话页面。
+- `entry`：账号密码登录及通话测试应用，登录与三类通话入口位于同一页面。
 
-开始前，请确保你的开发环境满足以下条件：
+## 环境
 
-- DevEco Studio NEXT Release（5.0.3.900）及以上；
-- HarmonyOS SDK API 12 及以上；
-- HarmonyOS NEXT.0.0.71 或以上版本的模拟器或者真机；
-- 有效的环信即时通讯 IM 开发者账号和 App Key，请参阅 [环信即时通讯云控制台](https://console.easemob.com/user/login)。
+- DevEco Studio 5.0 及以上。
+- HarmonyOS API 12 及以上。
+- 环信 App Key。
+- 声网 RTC 4.6.70-rc.2，位于 `chatcallkit/libs/AgoraRtcSdk.har`。
 
-## 项目准备
+## 初始化
 
-本节介绍将单群聊 UIKit 引入项目中的必要环境配置。
-
-1. 打开 DevEco Studio，点击 **Create Project**。
-2. 在 **Choose Your Ability Template** 界面，选择 **Application > Empty Ability**，然后点击 **Next**。
-3. 在 **Configure Your Project** 界面，依次填入以下内容：
-   - **Project name**：你的 HarmonyOS 项目名称，如 HelloWorld。
-   - **Bundle name**：你的项目包的名称，如 com.hyphenate.helloworld。
-   - **Save location**：项目的存储路径。
-   - **Compatible SDK**：项目的支持的最低 API 等级，选择 `5.0.0(12)` 及以上。
-   - **Module name**：module的名称，默认为 `entry`。
-
-4. 点击 **Finish**。根据屏幕提示，安装所需插件。
-
-上述步骤使用 **DevEco Studio 5.1.0 Release（5.1.0.828）** 示例。
-
-5. 在项目中引入 SDK 。
-
-**远程依赖**
-
-在项目根目录下执行如下命令：
-```shell
-ohpm install @easemob/chatuikit
-```
-
->上面的命令在根目录执行，会将 SDK 依赖添加到项目级别；如果要将 SDK 依赖到 Module 级别，需要在对应的 Module 目录下执行上面的命令。
-
-**源码依赖**
-
-从 GitHub 获取[单群聊 UIKit](https://github.com/easemob/easemob-uikit-harmonyos) 源码，按照下面的方式集成：
-
-- 点击 **Import**，选择 **Import Module**，导入 `chatuikit` 模块。
-- 在项目 Module 中引入 `chatuikit` 模块。
-
-修改模块目录的 **oh-package.json5** 文件，在 **dependencies** 节点增加依赖声明。
-```json
-"dependencies": {
-    "@easemob/chatuikit": "file:./../chatuikit"
-}
-```
-然后点击同步按钮，同步完成后，就可以在模块中使用 `chatuikit` 。
-
-6. 添加项目权限。
-
-在模块的 `module.json5` ，例如：`HelloWorld` 中 `entry` 模块的 `module.json5` 中，配置示例如下：
-
-```
-{
-  module: {
-    requestPermissions: [
-      {
-        name: "ohos.permission.GET_NETWORK_INFO",
-      },
-      {
-        name: "ohos.permission.INTERNET",
-      },
-      {
-        "name": "ohos.permission.MICROPHONE",
-        "reason": "$string:record_permission_reason",
-        "usedScene": {
-          "abilities": [
-            "EntryAbility"
-          ],
-          "when": "always"
-        }
-      }
-    ],
-  },
-}
-```
-需要在对应模块的 `string.json` 文件中增加如下：
-```json
-{
-    "name": "record_permission_reason",
-    "value": "录制语音需要"
-}
-```
-
-## 实现发送第一条单聊消息
-
-本节介绍如何通过单群聊 UIKit 实现发送第一条单聊消息。
-
-为了方便快速体验，你可以在[环信即时通讯云控制台](https://console.easemob.com/user/login)的**应用概览** > **用户认证**页面创建用户并查看用户 token。**用户认证**页面中的用户仅用于快速体验或调试目的。
-
-在开发环境中，你需要在环信控制台[创建 IM 用户](https://doc.easemob.com/product/enable_and_configure_IM.html#%E5%88%9B%E5%BB%BA-im-%E7%94%A8%E6%88%B7)，从你的 App Server 获取用户 token，详见[使用环信用户 token 鉴权](https://doc.easemob.com/product/easemob_user_token.html) 。
-
-### 创建快速开始页面及实现代码逻辑
-
-1. 打开 `entry/src/main/ets/pages/Index.ets` 文件，并替换为如下内容：
+在 UIAbility 中先初始化 Chat SDK，再设置 RTC 运行时并初始化 ChatCallKit：
 
 ```typescript
-import { ChatPageParams, ChatUIKitClient, ChatClient, ChatError, ChatOptions, ConversationType } from '@easemob/chatuikit';
-
-@Entry
-@Component
-struct Index {
-   pathStack: NavPathStack = new NavPathStack();
-   private appKey: string = [项目的AppKey]; // 将[项目的AppKey]替换为项目的 App Key 字符串
-   private userId: string = '';
-   private token: string = '';
-   private peerId: string = '';
-
-   private initSDK() {
-      let options = new ChatOptions({
-         appKey: this.appKey
-      });
-      options.setAutoLogin(false);
-      let client = ChatClient.getInstance();
-      client.init(this.getUIContext().getHostContext(), options);
-      ChatUIKitClient.init(client);
-   }
-
-   private login() {
-      if (!this.userId || !this.token) {
-         this.getUIContext().getPromptAction().showToast({message: "UserId or token cannot be empty!"});
-         return;
-      }
-      ChatUIKitClient.login(this.userId, this.token)
-         .then(() => {
-            this.getUIContext().getPromptAction().showToast({message: "Login successful!"});
-         })
-         .catch((e: ChatError) => {
-            this.getUIContext().getPromptAction().showToast({message: "Login failed: "+e.description});
-         })
-   }
-
-   private logout() {
-      ChatUIKitClient.logout(false)
-         .then(() => {
-            this.getUIContext().getPromptAction().showToast({message: "Logout successful!"});
-         })
-   }
-
-   private startChat() {
-      if (!this.peerId) {
-         this.getUIContext().getPromptAction().showToast({message: "Peer id cannot be empty!"});
-         return;
-      }
-      this.pathStack.pushPath({name: 'ChatPage', param: {
-         conversationId: this.peerId,
-         conversationType: ConversationType.Chat
-      } as ChatPageParams})
-   }
-
-   aboutToAppear(): void {
-      this.initSDK();
-   }
-
-   build() {
-      Navigation(this.pathStack) {
-         Column() {
-            TextInput({placeholder: 'UserId'})
-               .commonStyle()
-               .onChange(value => this.userId = value)
-
-            TextInput({ placeholder: 'Token', text: this.token })
-               .commonStyle()
-               .onChange(value => this.token = value)
-
-            Button('Login')
-               .commonStyle()
-               .onClick(()=> {
-                  this.login();
-               })
-
-            Button('Logout')
-               .commonStyle()
-               .onClick(()=> {
-                  this.logout();
-               })
-
-            TextInput({placeholder: 'PeerId'})
-               .commonStyle()
-               .onChange(value => this.peerId = value)
-
-            Button('Start Chat')
-               .commonStyle()
-               .onClick(()=> {
-                  this.startChat();
-               })
-         }
-         .width('100%')
-            .height('100%')
-      }
-   }
-
-   @Styles
-   commonStyle() {
-      .width('80%')
-         .margin({
-            top: 20
-         })
-   }
-}
+const client = ChatClient.getInstance();
+client.init(this.context, {
+  appKey: 'your-app-key',
+  isAutoLogin: false
+});
+CallKitClient.rtcRuntimeProvider = new AgoraRuntimeProvider();
+CallKitClient.init(this.context, new CallKitConfig());
 ```
 
-2. 将 `Index` 中的 `appKey` 变量的值替换为在[环信即时通讯云控制台](https://console.easemob.com/user/login)中申请的值。
+默认通过环信服务自动获取 RTC App ID、Token、UID 和 UID 映射。需要自有 RTC 凭证体系时，实现 `RTCConfigProvider` 并设置 `CallKitClient.rtcConfigProvider`。
 
-3. 现在可以测试你的应用了。
+## 登录与发起通话
 
-### 发送第一条消息
+```typescript
+await ChatClient.getInstance().login(userId, password);
+CallKitClient.pushManager.register();
 
-在聊天页面下方输入消息，然后点击**发送**按钮发送消息。
+CallKitClient.startSingleCall(CallType.SINGLE_VIDEO_CALL, remoteUserId);
+CallKitClient.startSingleCall(CallType.SINGLE_VOICE_CALL, remoteUserId);
+CallKitClient.startGroupCall(groupId);
+```
 
+调用前需要在页面设置导航与 UI 上下文：
 
-## 测试应用
+```typescript
+CallKitClient.setNavPathStack(this.pathStack);
+CallKitClient.setUIContext(this.getUIContext());
+```
 
-1. 在 **DevEco Studio** 中，点击 `Run ‘entry’` 按钮，将应用运行到你的设备或者模拟器上。
+## 权限与系统能力
 
-2. 输入用户 ID 和密码，点击 `Login` 按钮进行登录，登录成功或者失败有提示，或者通过 **Log** 查看。
+测试应用已声明麦克风、摄像头、网络、振动和后台运行权限。`EntryAbility` 配置了 `voip`、`audioPlayback`、`audioRecording` 后台模式。
 
-3. 在另一台设备或者模拟器上登录另一个账号。
+ChatCallKit 还包含：
 
-4. 两台设备或者模拟器分别输入对方的账号，并点击 `Start Chat` 按钮，进入聊天页面。现在你可以在两个账号间进行聊天了。
+- Call Service Kit 系统来电、接听、拒绝、挂断、静音及扬声器事件。
+- 音频焦点、打断恢复、听筒/扬声器/蓝牙路由。
+- 来电铃声、去电铃声、结束提示音和振动。
+- `ChatLog.d` 流程日志和 `ChatLog.e` 错误日志，写入 Chat SDK 的 `core_log/easemob.log`。
+
+## 构建
+
+```shell
+hvigorw assembleApp --no-daemon
+```
+
+签名 HAP 输出到 `entry/build/default/outputs/default/entry-default-signed.hap`。

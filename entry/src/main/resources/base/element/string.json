@@ -10,11 +10,15 @@
     },
     {
       "name": "EntryAbility_label",
-      "value": "label"
+      "value": "ChatCallKit"
     },
     {
       "name": "record_permission_reason",
       "value": "录制语音需要"
+    },
+    {
+      "name": "call_camera_permission_reason",
+      "value": "视频通话需要使用摄像头"
     },
     {
       "name": "main_tab_message",

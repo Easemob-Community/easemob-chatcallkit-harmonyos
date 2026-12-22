@@ -1,6 +1,18 @@
 {
   "apiType": "stageMode",
   "buildOption": {
+    "nativeLib": {
+      "filter": {
+        "select": [
+          {
+            "package": "@easemob/chatsdk",
+            "includePattern": [
+              "**/libaosl.so"
+            ]
+          }
+        ]
+      }
+    }
   },
   "buildOptionSet": [
     {

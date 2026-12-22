@@ -6,7 +6,9 @@
   "author": "",
   "license": "",
   "dependencies": {
-    "@easemob/chatuikit": "file:../chatuikit"
+    "@easemob/chatsdk": "1.8.0",
+    "@easemob/chatcallkit": "file:../chatcallkit",
+    "@shengwang/rtc-full": "file:../chatcallkit/libs/AgoraRtcSdk.har"
   }
 }
 

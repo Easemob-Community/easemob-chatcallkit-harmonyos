@@ -19,6 +19,11 @@
         "description": "$string:EntryAbility_desc",
         "icon": "$media:layered_image",
         "label": "$string:EntryAbility_label",
+        "backgroundModes": [
+          "voip",
+          "audioPlayback",
+          "audioRecording"
+        ],
         "startWindowIcon": "$media:startIcon",
         "startWindowBackground": "$color:start_window_background",
         "exported": true,
@@ -50,6 +55,12 @@
     ],
     requestPermissions: [
       {
+        name: "ohos.permission.VIBRATE",
+      },
+      {
+        name: "ohos.permission.KEEP_BACKGROUND_RUNNING",
+      },
+      {
         name: "ohos.permission.GET_NETWORK_INFO",
       },
       {
@@ -63,6 +74,16 @@
             "EntryAbility"
           ],
           "when": "always"
+        }
+      },
+      {
+        "name": "ohos.permission.CAMERA",
+        "reason": "$string:call_camera_permission_reason",
+        "usedScene": {
+          "abilities": [
+            "EntryAbility"
+          ],
+          "when": "inuse"
         }
       }
     ]

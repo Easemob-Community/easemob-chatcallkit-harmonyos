@@ -1,10 +1,15 @@
 import { AbilityConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
-import { ChatClient, ChatUIKitClient } from '@easemob/chatuikit';
+import { ChatClient } from '@easemob/chatsdk';
+import { CallKitClient, CallKitConfig } from '@easemob/chatcallkit';
+import { AgoraRuntimeProvider } from '../chatcallkit/AgoraRuntimeProvider';
+import type { RtcRuntimeProvider } from '@easemob/chatcallkit';
+
 
 export default class EntryAbility extends UIAbility {
-  private appKey: string = 'easemob#easeim';
+  private appKey: string = 'easemob-demo#support';
+
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
     hilog.info(0x0000, 'testTag', '%{public}s', 'Ability onCreate');
     this.initSDK();
@@ -16,10 +21,13 @@ export default class EntryAbility extends UIAbility {
       appKey: this.appKey,
       isAutoLogin: false
     });
-    ChatUIKitClient.init(client);
+    CallKitClient.rtcRuntimeProvider = new AgoraRuntimeProvider() as RtcRuntimeProvider;
+    CallKitClient.init(this.context, new CallKitConfig());
+
   }
 
   onDestroy(): void {
+    CallKitClient.cleanUp();
     hilog.info(0x0000, 'testTag', '%{public}s', 'Ability onDestroy');
   }
 
@@ -42,12 +50,12 @@ export default class EntryAbility extends UIAbility {
   }
 
   onForeground(): void {
-    // Ability has brought to foreground
+    CallKitClient.rtcManager.enableForegroundMode();
     hilog.info(0x0000, 'testTag', '%{public}s', 'Ability onForeground');
   }
 
   onBackground(): void {
-    // Ability has back to background
+    CallKitClient.rtcManager.enableBackgroundMode();
     hilog.info(0x0000, 'testTag', '%{public}s', 'Ability onBackground');
   }
 }

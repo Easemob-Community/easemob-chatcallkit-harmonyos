@@ -1,0 +1,17 @@
+{
+  "name": "@easemob/chatcallkit",
+  "version": "1.0.0",
+  "description": "Easemob ChatCallKit for HarmonyOS.",
+  "keywords": ["easemob", "call", "callkit", "rtc"],
+  "main": "Index.ets",
+  "author": "EaseMob",
+  "license": "MIT",
+  "dependencies": {
+    "@easemob/chatsdk": "1.8.0",
+    "@shengwang/rtc-full": "file:./libs/AgoraRtcSdk.har"
+  },
+  "compatibleSdkVersion": "5.0.0(12)",
+  "homepage": "https://www.easemob.com/",
+  "repository": "https://github.com/Easemob-Community/easemob-chatcallkit-harmonyos",
+  "artifactType": "original"
+}

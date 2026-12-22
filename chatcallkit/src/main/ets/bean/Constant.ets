@@ -1,0 +1,33 @@
+export class Constant {
+  static readonly MAX_NUMBER_OF_CHANNEL: number = 16;
+  static readonly PERMISSION_REQ_ID: number = 22;
+  static readonly CALL_ACTION: string = 'action';
+  static readonly CALL_CHANNELNAME: string = 'channelName';
+  static readonly CALL_TYPE: string = 'type';
+  static readonly CALL_DEVICE_ID: string = 'callerDevId';
+  static readonly CALLED_DEVICE_ID: string = 'calleeDevId';
+  static readonly CALLED_TRANSE_VOICE: string = 'videoToVoice';
+  static readonly CLL_ID: string = 'callId';
+  static readonly CLL_TIMESTRAMEP: string = 'ts';
+  static readonly CALL_MSG_TYPE: string = 'msgType';
+  static readonly CALL_STATUS: string = 'status';
+  static readonly CALL_RESULT: string = 'result';
+  static readonly CALL_MSG_INFO: string = 'rtcCallWithAgora';
+  static readonly CALL_ANSWER_BUSY: string = 'busy';
+  static readonly CALL_ANSWER_ACCEPT: string = 'accept';
+  static readonly CALL_ANSWER_REFUSE: string = 'refuse';
+  static readonly CALL_INVITE_EXT: string = 'ext';
+  static readonly CALL_GROUPINFO: string = 'callkitGroupInfo';
+  static readonly CALL_CALLER_NICKNAME: string = 'callerNickname';
+  static readonly CALL_GROUP_ID: string = 'groupId';
+  static readonly CALL_GROUP_NAME: string = 'groupName';
+  static readonly CALL_GROUP_AVATAR: string = 'groupAvatar';
+  static readonly MESSAGE_EXT_USER_INFO_KEY: string = 'ease_chat_uikit_user_info';
+  static readonly MESSAGE_EXT_USER_INFO_NICKNAME_KEY: string = 'nickname';
+  static readonly MESSAGE_EXT_USER_INFO_AVATAR_KEY: string = 'avatarURL';
+  static readonly EXTRA_CONVERSATION_ID: string = 'conversationId';
+  static readonly EM_PUSH_EXT: string = 'em_push_ext';
+  static readonly EM_APNS_EXT: string = 'em_apns_ext';
+  static readonly CALL_INVITE_INTERVAL: number = 30;
+  static readonly CALL_INVITED_INTERVAL: number = 10;
+}

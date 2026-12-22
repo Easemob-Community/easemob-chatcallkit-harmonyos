@@ -38,8 +38,8 @@
       ]
     },
     {
-      "name": "chatuikit",
-      "srcPath": "./chatuikit",
+      "name": "chatcallkit",
+      "srcPath": "./chatcallkit",
     }
   ]
 }
