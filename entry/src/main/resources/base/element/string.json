@@ -21,6 +21,10 @@
       "value": "视频通话需要使用摄像头"
     },
     {
+      "name": "float_window_permission_reason",
+      "value": "通话时需要使用悬浮窗，以便在后台保持通话"
+    },
+    {
       "name": "main_tab_message",
       "value": "消息"
     },

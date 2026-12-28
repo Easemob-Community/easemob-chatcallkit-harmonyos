@@ -1,3 +1,4 @@
+import { LengthMetrics } from '@ohos.arkui.node';
 import { CallKitClient } from '../CallKitClient';
 import { CallKitGroupInfo } from '../bean/CallKitGroupInfo';
 import { CallKitUserInfo } from '../bean/CallKitUserInfo';
@@ -23,6 +24,7 @@ export struct MultiCallPage {
   @Local frontCamera: boolean = true;
   @Local connectedTime: number = 0;
   @Local focusedUserId: string = '';
+  @Local gridAreaWidth: number = 320;
   private appeared = false;
   private stateListener: CallKitStateListener = (): void => this.refreshState();
 
@@ -75,6 +77,29 @@ export struct MultiCallPage {
     return this.participants.find((user) => user.userId === this.focusedUserId) ?? new CallKitUserInfo('');
   }
 
+  private gridCols(): number {
+    const count = this.participants.length;
+    if (count <= 1) {
+      return 1;
+    }
+    if (count <= 6) {
+      return 2;
+    }
+    if (count <= 12) {
+      return 3;
+    }
+    return 4;
+  }
+
+  private memberSize(): number {
+    const count = this.participants.length;
+    if (count === 0 || this.gridAreaWidth <= 0) {
+      return 0;
+    }
+    const cols = this.gridCols();
+    return (this.gridAreaWidth - 16 - 8 * (cols - 1)) / cols;
+  }
+
   private endCall(): void {
     if (this.callState === CallState.CALL_ALERTING) {
       CallKitClient.signalingManager.refuseCall();
@@ -84,9 +109,11 @@ export struct MultiCallPage {
   }
 
   private showFloat(): void {
-    if (CallKitClient.floatWindow.showFloatWindow()) {
-      this.pathStack.pop();
-    }
+    CallKitClient.floatWindow.showFloatWindow().then((shown: boolean) => {
+      if (shown) {
+        this.pathStack.pop();
+      }
+    });
   }
 
   @Builder
@@ -106,7 +133,7 @@ export struct MultiCallPage {
           onFloat: (): void => this.showFloat(),
           onAdd: (): void => this.pathStack.pushPathByName('SelectGroupMembersPage', null)
         })
-        Stack() {
+        Stack({ alignContent: Alignment.Center }) {
           if (this.callState === CallState.CALL_ALERTING) {
             VideoSurface({
               componentId: 'group_incoming_local', uid: CallKitClient.rtcManager.localUid,
@@ -115,7 +142,7 @@ export struct MultiCallPage {
           } else if (this.focusedUserId.length > 0) {
             Column() {
               MultiVideoCallMemberView({ user: this.focusedUser() })
-                .layoutWeight(1)
+                .aspectRatio(1)
                 .onClick(() => this.focusedUserId = '')
               List({ space: 8 }) {
                 ForEach(this.participants.filter((user) => user.userId !== this.focusedUserId),
@@ -123,33 +150,40 @@ export struct MultiCallPage {
                     ListItem() {
                       this.memberItem(user)
                     }
-                    .width(96)
-                    .height(96)
+                    .width(72)
+                    .height(72)
                   }, (user: CallKitUserInfo) => user.userId)
               }
               .listDirection(Axis.Horizontal)
-              .height(104)
+              .height(80)
               .margin({ top: 8 })
             }
+            .width('100%')
+            .justifyContent(FlexAlign.Center)
           } else {
-            Scroll() {
-              Grid() {
-                ForEach(this.participants, (user: CallKitUserInfo) => {
-                  GridItem() {
-                    this.memberItem(user)
-                  }
-                  .height(this.participants.length <= 2 ? 320 : 220)
-                }, (user: CallKitUserInfo) => user.userId)
-              }
-              .columnsTemplate(this.participants.length <= 1 ? '1fr' : this.participants.length <= 4 ? '1fr 1fr' : '1fr 1fr 1fr')
-              .columnsGap(8)
-              .rowsGap(8)
+            Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.Center,
+              space: { main: LengthMetrics.vp(8), cross: LengthMetrics.vp(8) } }) {
+              ForEach(this.participants, (user: CallKitUserInfo) => {
+                MultiVideoCallMemberView({ user: user })
+                  .width(this.memberSize())
+                  .height(this.memberSize())
+                  .onClick(() => {
+                    this.focusedUserId = this.focusedUserId === user.userId ? '' : user.userId;
+                  })
+              }, (user: CallKitUserInfo) => user.userId)
             }
-            .align(Alignment.TopStart)
+            .width('100%')
+            .padding({ left: 8, right: 8 })
           }
         }
         .layoutWeight(1)
         .margin({ left: 8, top: 8, right: 8, bottom: 8 })
+        .onAreaChange((oldValue: Area, newValue: Area) => {
+          const width = newValue.width as number;
+          if (width > 16) {
+            this.gridAreaWidth = width;
+          }
+        })
 
         VideoCallControls({
           incoming: this.callState === CallState.CALL_ALERTING,
@@ -168,7 +202,7 @@ export struct MultiCallPage {
     }
     .hideTitleBar(true)
     .backgroundColor('#000000')
-    .backgroundImage($r('app.media.callkit_transparent'))
+    .backgroundImage($r('app.media.callkit_view_background'))
     .backgroundImageSize(ImageSize.Cover)
     .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
     .onBackPressed(() => {
@@ -176,7 +210,11 @@ export struct MultiCallPage {
         this.focusedUserId = '';
         return true;
       }
-      return false;
+      if (this.callState === CallState.CALL_ALERTING) {
+        return false;
+      }
+      this.showFloat();
+      return true;
     })
     .onReady((context: NavDestinationContext) => {
       this.pathStack = context.pathStack;

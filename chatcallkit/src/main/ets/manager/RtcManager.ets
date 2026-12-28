@@ -441,13 +441,21 @@ export class RtcManager {
       return;
     }
     this.isFrontCamera = !this.isFrontCamera;
-    this.rtcEngine?.switchCamera();
+    try {
+      this.rtcEngine?.switchCamera();
+    } catch (error) {
+      ChatLog.e(`CallKit switch camera error: ${JSON.stringify(error)}`);
+    }
     this.notify();
   }
 
   setEnableSpeakerphone(enabled: boolean): void {
-    this.rtcEngine?.setEnableSpeakerphone(enabled);
-    CallKitClient.audioController.setSpeakerphone(enabled);
+    try {
+      this.rtcEngine?.setEnableSpeakerphone(enabled);
+      CallKitClient.audioController.setSpeakerphone(enabled);
+    } catch (error) {
+      ChatLog.e(`CallKit set speakerphone error: ${JSON.stringify(error)}`);
+    }
     this.isSpeakerOn = enabled;
     CallKitClient.voipCallManager.reportAudioEvent(false, enabled);
     this.notify();
@@ -488,8 +496,12 @@ export class RtcManager {
   }
 
   setLocalVideoMute(mute: boolean): void {
-    this.rtcEngine?.enableLocalVideo(!mute);
-    this.rtcEngine?.muteLocalVideoStream(mute);
+    try {
+      this.rtcEngine?.enableLocalVideo(!mute);
+      this.rtcEngine?.muteLocalVideoStream(mute);
+    } catch (error) {
+      ChatLog.e(`CallKit set local video mute error: ${JSON.stringify(error)}`);
+    }
     this.localVideoMute = mute;
     this.updateParticipantVideoState(this.localUid, !mute);
     this.notify();
@@ -501,7 +513,11 @@ export class RtcManager {
 
   setLocalMicMute(mute: boolean): void {
     this.localMicMute = mute;
-    this.rtcEngine?.muteLocalAudioStream(mute || this.audioInterrupted);
+    try {
+      this.rtcEngine?.muteLocalAudioStream(mute || this.audioInterrupted);
+    } catch (error) {
+      ChatLog.e(`CallKit set local mic mute error: ${JSON.stringify(error)}`);
+    }
     this.updateParticipantAudioState(this.localUid, !mute);
     CallKitClient.voipCallManager.reportAudioEvent(mute);
     this.notify();

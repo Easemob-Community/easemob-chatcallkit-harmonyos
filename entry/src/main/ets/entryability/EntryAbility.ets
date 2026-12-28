@@ -22,7 +22,9 @@ export default class EntryAbility extends UIAbility {
       isAutoLogin: false
     });
     CallKitClient.rtcRuntimeProvider = new AgoraRuntimeProvider() as RtcRuntimeProvider;
-    CallKitClient.init(this.context, new CallKitConfig());
+    let config = new CallKitConfig();
+    config.callTimeout = 180; // TODO test: restore to 30
+    CallKitClient.init(this.context, config);
 
   }
 

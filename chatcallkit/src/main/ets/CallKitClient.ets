@@ -12,8 +12,11 @@ import { RtcRuntimeProvider } from './interfaces/RtcRuntimeProvider';
 import { AudioController } from './manager/AudioController';
 import { CallBackgroundManager } from './manager/CallBackgroundManager';
 import { CallKitPushManager } from './manager/CallKitPushManager';
+import { CallNotificationManager } from './manager/CallNotificationManager';
+import { CallKitPostureManager } from './manager/CallKitPostureManager';
 import { FloatWindow } from './manager/FloatWindow';
 import { IncomingCallTopWindow } from './manager/IncomingCallTopWindow';
+import { PiPCallWindow } from './manager/PiPCallWindow';
 import { RtcManager } from './manager/RtcManager';
 import { SignalingManager } from './manager/SignalingManager';
 import { VoipCallManager } from './manager/VoipCallManager';
@@ -53,9 +56,12 @@ export class CallKitClient {
   static readonly rtcManager: RtcManager = new RtcManager();
   static readonly audioController: AudioController = new AudioController();
   static readonly backgroundManager: CallBackgroundManager = new CallBackgroundManager();
+  static readonly callNotificationManager: CallNotificationManager = new CallNotificationManager();
+  static readonly postureManager: CallKitPostureManager = new CallKitPostureManager();
   static readonly pushManager: CallKitPushManager = new CallKitPushManager();
   static readonly voipCallManager: VoipCallManager = new VoipCallManager();
   static readonly floatWindow: FloatWindow = new FloatWindow();
+  static readonly piPCallWindow: PiPCallWindow = new PiPCallWindow();
   static readonly incomingCallTopWindow: IncomingCallTopWindow = new IncomingCallTopWindow();
   static readonly cache: CallKitCache = new CallKitCache();
   static readonly callKitConfig: CallKitConfig = new CallKitConfig();
@@ -75,9 +81,11 @@ export class CallKitClient {
     CallKitClient.signalingManager.startListening();
     CallKitClient.audioController.init(context, CallKitClient.callKitConfig);
     CallKitClient.backgroundManager.init(context);
+    CallKitClient.callNotificationManager.init(context);
     CallKitClient.voipCallManager.init(context);
     CallKitClient.rtcManager.init(context);
     CallKitClient.floatWindow.init(context);
+    CallKitClient.piPCallWindow.init(context);
     CallKitClient.incomingCallTopWindow.init(context);
     CallKitClient.cache.init();
     CallKitClient.initialized = true;
@@ -217,6 +225,7 @@ export class CallKitClient {
   static startCallActivity(): void {
     CallKitClient.incomingCallTopWindow.hideIncomingCallTopWindow();
     CallKitClient.floatWindow.hideFloatWindow();
+    CallKitClient.piPCallWindow.stopPiP();
     const page = CallKitClient.callType === CallType.GROUP_CALL ? 'MultiCallPage' : 'SingleCallPage';
     const stack = CallKitClient.navPathStack;
     if (stack && stack.getParamByName(page).length === 0) {
@@ -269,6 +278,7 @@ export class CallKitClient {
       CallKitClient.voipCallManager.reportCallAnswered();
       CallKitClient.backgroundManager.start();
     }
+    CallKitClient.callNotificationManager.refresh();
     CallKitEvents.notify();
   }
 
@@ -299,6 +309,7 @@ export class CallKitClient {
       CallKitClient.signalingManager.exitCall();
       CallKitClient.rtcManager.exitCall();
       CallKitClient.floatWindow.exitCall();
+      CallKitClient.piPCallWindow.exitCall();
       CallKitClient.incomingCallTopWindow.exitCall();
       CallKitClient.callState = CallState.CALL_IDLE;
       CallKitClient.audioController.exitCall();
@@ -311,6 +322,7 @@ export class CallKitClient {
       CallKitClient.inviteExt = null;
       CallKitClient.cache.resetData();
       CallKitClient.inviteeUsers = [];
+      CallKitClient.callNotificationManager.refresh();
       CallKitEvents.notify();
     } finally {
       CallKitClient.exitingCall = false;
@@ -324,6 +336,8 @@ export class CallKitClient {
     CallKitClient.audioController.cleanUp();
     CallKitClient.voipCallManager.cleanUp();
     CallKitClient.backgroundManager.cleanUp();
+    CallKitClient.callNotificationManager.cleanUp();
+    CallKitClient.postureManager.cleanUp();
     CallKitClient.initialized = false;
     CallKitClient.navPathStack = null;
     CallKitClient.uiContext = null;

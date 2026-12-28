@@ -330,13 +330,12 @@ export class SignalingManager {
     CallKitClient.setCallState(CallState.CALL_ALERTING);
     ChatLog.d(`CallKit incoming ring confirmed: callId=${callId}`);
     CallKitClient.audioController.playRing(RingType.INCOMING);
-    CallKitClient.voipCallManager.reportIncomingCall(callId).then((displayed) => {
-      if (!displayed && CallKitClient.callState === CallState.CALL_ALERTING && CallKitClient.callID === callId) {
-        if (!CallKitClient.incomingCallTopWindow.showIncomingCallTopWindow()) {
-          CallKitClient.startCallActivity();
-        }
-      }
-    });
+    if (!CallKitClient.incomingCallTopWindow.showIncomingCallTopWindow()) {
+      CallKitClient.startCallActivity();
+    } else {
+      CallKitClient.postureManager.start();
+    }
+    CallKitClient.voipCallManager.reportIncomingCall(callId);
     CallKitClient.callKitListener?.onReceivedCall?.(CallKitClient.fromUserId, CallKitClient.callType,
       CallKitClient.inviteExt);
   }

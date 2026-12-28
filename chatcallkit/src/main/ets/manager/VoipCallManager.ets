@@ -29,10 +29,14 @@ export class VoipCallManager {
         CallKitClient.signalingManager.answerCall();
         break;
       case voipCall.VoipCallUiEvent.VOIP_CALL_EVENT_REJECT:
-        CallKitClient.signalingManager.refuseCall();
+        if (!CallKitClient.floatWindow.isFloatWindowShowing() && !CallKitClient.piPCallWindow.isShowing()) {
+          CallKitClient.signalingManager.refuseCall();
+        }
         break;
       case voipCall.VoipCallUiEvent.VOIP_CALL_EVENT_HANGUP:
-        CallKitClient.endCall();
+        if (!CallKitClient.floatWindow.isFloatWindowShowing() && !CallKitClient.piPCallWindow.isShowing()) {
+          CallKitClient.endCall();
+        }
         break;
       case voipCall.VoipCallUiEvent.VOIP_CALL_EVENT_MUTED:
         CallKitClient.rtcManager.setLocalMicMute(true);
@@ -164,6 +168,19 @@ export class VoipCallManager {
       });
   }
 
+  suspendSystemCallUI(): void {
+    const callId = this.reportedCallId;
+    this.reportedCallId = null;
+    if (!callId) {
+      return;
+    }
+    ChatLog.d(`CallKit suspend system call UI: callId=${callId}`);
+    voipCall.reportCallStateChange(callId, voipCall.VoipCallState.VOIP_CALL_STATE_DISCONNECTED)
+      .catch((error: Object) => {
+        ChatLog.e(`CallKit suspend system call UI error: ${JSON.stringify(error)}`);
+      });
+  }
+
   cleanUp(): void {
     this.exitCall();
     if (this.listening) {
@@ -196,7 +213,7 @@ export class VoipCallManager {
       voipCallState: state,
       showBannerForIncomingCall: true,
       isConferenceCall: CallKitClient.callType === CallType.GROUP_CALL,
-      isVoiceAnswerSupported: CallKitClient.callType !== CallType.SINGLE_VOICE_CALL,
+      isVoiceAnswerSupported: false,
       isUserMuteRingToneAllowed: true
     };
   }

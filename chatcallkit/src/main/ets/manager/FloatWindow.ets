@@ -11,7 +11,11 @@ export class FloatWindow {
   init(context: Context): void {
   }
 
-  showFloatWindow(): boolean {
+  isGlobalWindow(): boolean {
+    return false;
+  }
+
+  async showFloatWindow(): Promise<boolean> {
     if (this.showing) {
       return true;
     }
@@ -24,12 +28,14 @@ export class FloatWindow {
     try {
       this.content = new ComponentContent(uiContext, wrapBuilder(FloatWindowBuilder));
       const options: promptAction.BaseDialogOptions = {
-
         alignment: DialogAlignment.TopStart,
         offset: { dx: 0, dy: 0 },
         autoCancel: false,
         isModal: false,
-        maskColor: Color.Transparent
+        maskColor: Color.Transparent,
+        onWillDismiss: (): void => {
+          // 拦截返回键/点遮罩关闭,悬浮窗仅通过 hideFloatWindow 显式关闭
+        }
       };
       uiContext.getPromptAction().openCustomDialog(this.content, options);
       this.showing = true;
@@ -40,6 +46,9 @@ export class FloatWindow {
       this.content = null;
       return false;
     }
+  }
+
+  moveTo(xVp: number, yVp: number): void {
   }
 
   hideFloatWindow(): void {
@@ -55,6 +64,11 @@ export class FloatWindow {
 
   isFloatWindowShowing(): boolean {
     return this.showing;
+  }
+
+  returnToCall(): void {
+    this.hideFloatWindow();
+    CallKitClient.startCallActivity();
   }
 
   exitCall(): void {

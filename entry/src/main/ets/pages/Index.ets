@@ -139,6 +139,7 @@ struct Index {
       .height('100%')
     }
     .hideTitleBar(true)
+    .id('callkit_navigation')
     .width('100%')
     .height('100%')
     .backgroundColor('#F9FAFA')

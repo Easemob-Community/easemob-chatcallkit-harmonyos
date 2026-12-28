@@ -4,7 +4,7 @@
 /.sign
 /.idea
 **/build
-/.hvigor
+.hvigor
 .cxx
 /.clangd
 /.clang-format

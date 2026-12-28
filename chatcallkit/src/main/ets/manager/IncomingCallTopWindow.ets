@@ -27,7 +27,10 @@ export class IncomingCallTopWindow {
         offset: { dx: 0, dy: 0 },
         autoCancel: false,
         isModal: false,
-        maskColor: Color.Transparent
+        maskColor: Color.Transparent,
+        onWillDismiss: (): void => {
+          // 拦截返回键/点遮罩关闭,仅通过 hideIncomingCallTopWindow 显式关闭
+        }
       };
       uiContext.getPromptAction().openCustomDialog(this.content, options);
       this.showing = true;

@@ -9,6 +9,7 @@ export struct VideoSurface {
   @Param isLocal: boolean = false;
   @Param muted: boolean = false;
   @Param avatar: string | null = null;
+  @Param controller: XComponentController | null = null;
 
   @Monitor('uid', 'isLocal', 'muted')
   onVideoChanged(monitor: IMonitor): void {
@@ -37,7 +38,8 @@ export struct VideoSurface {
         XComponent({
           id: this.componentId,
           type: 'surface',
-          libraryname: 'agora_rtc_sdk'
+          libraryname: 'agora_rtc_sdk',
+          controller: this.controller ?? undefined
         })
           .width('100%')
           .height('100%')

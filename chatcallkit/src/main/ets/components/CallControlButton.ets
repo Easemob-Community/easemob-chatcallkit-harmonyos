@@ -8,22 +8,39 @@ export struct CallControlButton {
   };
 
   build() {
-    Column({ space: 5 }) {
+    Column({ space: 6 }) {
       Image(this.icon)
-        .width(64)
-        .height(64)
-        .padding(this.largeIcon ? 0 : 6)
-        .borderRadius(32)
-        .backgroundColor(this.largeIcon ? Color.Transparent : this.active ? '#F9FAFA' : '#50000000')
-        .onClick(this.onClickAction)
+        .width(this.largeIcon ? 60 : 50)
+        .height(this.largeIcon ? 60 : 50)
+        .padding(this.largeIcon ? 0 : 9)
+        .objectFit(ImageFit.Contain)
+        .borderRadius(this.largeIcon ? 30 : 25)
+        .backgroundColor(this.largeIcon ? Color.Transparent : this.active ? '#E6FFFFFF' : '#59000000')
+        .backdropBlur(this.largeIcon ? 0 : 18)
+        .shadow(this.largeIcon ? {
+          radius: 10, color: '#40000000', offsetX: 0, offsetY: 2
+        } : { radius: 0, color: Color.Transparent, offsetX: 0, offsetY: 0 })
       Text(this.label)
-        .fontSize(this.largeIcon ? 13 : 12)
+        .fontSize(11)
         .fontColor('#F9FAFA')
         .textAlign(TextAlign.Center)
-        .lineHeight(16)
-        .maxLines(2)
+        .lineHeight(15)
+        .maxLines(1)
+        .textShadow({ radius: 3, color: '#4D000000', offsetX: 0, offsetY: 1 })
     }
-    .width(64)
+    .width(this.largeIcon ? 60 : 62)
     .justifyContent(FlexAlign.Center)
+    .onClick(() => this.onClickAction())
+    .stateStyles({
+      pressed: {
+        .opacity(0.7)
+        .scale({ x: 0.9, y: 0.9 })
+      },
+      normal: {
+        .opacity(1)
+        .scale({ x: 1, y: 1 })
+      }
+    })
+    .animation({ duration: 120, curve: Curve.EaseOut })
   }
 }
