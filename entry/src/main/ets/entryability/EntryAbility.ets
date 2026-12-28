@@ -8,7 +8,7 @@ import type { RtcRuntimeProvider } from '@easemob/chatcallkit';
 
 
 export default class EntryAbility extends UIAbility {
-  private appKey: string = 'easemob-demo#support';
+  private appKey: string = ''; // TODO: 填入你的 appKey
 
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
     hilog.info(0x0000, 'testTag', '%{public}s', 'Ability onCreate');

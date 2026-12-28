@@ -5,9 +5,9 @@ import { CallKitClient, CallType } from '@easemob/chatcallkit';
 @ComponentV2
 struct Index {
   private pathStack: NavPathStack = new NavPathStack();
-  @Local userId: string = 'lp';
-  @Local password: string = '1';
-  @Local remoteUserId: string = 'lp1';
+  @Local userId: string = '';
+  @Local password: string = '';
+  @Local remoteUserId: string = '';
   @Local groupId: string = '';
   @Local loggedIn: boolean = false;
   @Local loggingIn: boolean = false;
@@ -46,7 +46,7 @@ struct Index {
     CallKitClient.endCall();
     ChatClient.getInstance().logout().then(() => {
       this.loggedIn = false;
-      this.remoteUserId = 'lp1';
+      this.remoteUserId = '';
       this.groupId = '';
     }).catch((error: ChatError) => {
       this.showToast(`退出失败：${error.description}`);
