@@ -120,6 +120,7 @@ export class AudioController {
     const path = (type === RingType.INCOMING ? this.config.incomingRingFile :
       type === RingType.OUTGOING ? this.config.outgoingRingFile : this.config.dingRingFile) ?? defaultPath;
     let stage = 'create';
+    let pendingFile: fileIo.File | null = null;
     try {
       const player = await media.createAVPlayer();
       if (requestId !== this.ringRequestId) {
@@ -149,10 +150,18 @@ export class AudioController {
         await prepared;
         player.loop = type !== RingType.DING;
       } else {
-        const file = fileIo.openSync(path, fileIo.OpenMode.READ_ONLY);
-        this.ringFile = file;
+        pendingFile = await fileIo.open(path, fileIo.OpenMode.READ_ONLY);
+        if (requestId !== this.ringRequestId) {
+          return;
+        }
+        const size: number = (await fileIo.stat(pendingFile.fd)).size;
+        if (requestId !== this.ringRequestId) {
+          return;
+        }
+        this.ringFile = pendingFile;
+        pendingFile = null;
         const prepared = this.preparePlayer(player);
-        player.fdSrc = { fd: file.fd, offset: 0, length: fileIo.statSync(file.fd).size };
+        player.fdSrc = { fd: this.ringFile.fd, offset: 0, length: size };
         stage = 'prepare';
         await prepared;
         player.loop = type !== RingType.DING;
@@ -169,6 +178,10 @@ export class AudioController {
       ChatLog.e(`CallKit play ring error at ${stage}: ${JSON.stringify(error)}`);
       if (requestId === this.ringRequestId) {
         this.stopPlayRing();
+      }
+    } finally {
+      if (pendingFile) {
+        await this.closeRingFile(null, pendingFile);
       }
     }
   }
@@ -247,17 +260,18 @@ export class AudioController {
       await player.release();
     } catch (error) {
       ChatLog.e(`CallKit release ring error: ${JSON.stringify(error)}`);
+    } finally {
+      await this.closeRingFile(rawFileName, ringFile);
     }
-    this.closeRingFile(rawFileName, ringFile);
   }
 
-  private closeRingFile(rawFileName: string | null, ringFile: fileIo.File | null): void {
+  private async closeRingFile(rawFileName: string | null, ringFile: fileIo.File | null): Promise<void> {
     try {
       if (rawFileName && this.context) {
         this.context.resourceManager.closeRawFdSync(rawFileName);
       }
       if (ringFile) {
-        fileIo.closeSync(ringFile);
+        await fileIo.close(ringFile);
       }
     } catch (error) {
       ChatLog.e(`CallKit close ring file error: ${JSON.stringify(error)}`);

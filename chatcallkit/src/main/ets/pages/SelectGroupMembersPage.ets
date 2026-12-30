@@ -125,33 +125,36 @@ export struct SelectGroupMembersPage {
             .margin({ top: 80 })
         } else {
           List() {
-            ForEach(this.members, (user: CallKitUserInfo) => {
-              ListItem() {
-                Row() {
-                  Image(user.avatar ? user.avatar : $r('app.media.callkit_default_avatar'))
-                    .width(44)
-                    .height(44)
-                    .borderRadius(4)
-                    .objectFit(ImageFit.Cover)
-                  Text(user.getName())
-                    .fontSize(16)
-                    .fontColor('#171A1C')
-                    .maxLines(1)
-                    .textOverflow({ overflow: TextOverflow.Ellipsis })
-                    .layoutWeight(1)
-                    .margin({ left: 12 })
-                  Image(this.existingMembers.includes(user.userId) ? $r('app.media.callkit_checkbox_available') :
-                    this.selectedMembers.includes(user.userId) ? $r('app.media.callkit_checkbox_select') :
-                      $r('app.media.callkit_checkbox_unselect'))
-                    .width(24)
-                    .height(24)
+            Repeat<CallKitUserInfo>(this.members)
+              .each((member: RepeatItem<CallKitUserInfo>) => {
+                ListItem() {
+                  Row() {
+                    Image(member.item.avatar ? member.item.avatar : $r('app.media.callkit_default_avatar'))
+                      .width(44)
+                      .height(44)
+                      .borderRadius(4)
+                      .objectFit(ImageFit.Cover)
+                    Text(member.item.getName())
+                      .fontSize(16)
+                      .fontColor('#171A1C')
+                      .maxLines(1)
+                      .textOverflow({ overflow: TextOverflow.Ellipsis })
+                      .layoutWeight(1)
+                      .margin({ left: 12 })
+                    Image(this.existingMembers.includes(member.item.userId) ? $r('app.media.callkit_checkbox_available') :
+                      this.selectedMembers.includes(member.item.userId) ? $r('app.media.callkit_checkbox_select') :
+                        $r('app.media.callkit_checkbox_unselect'))
+                      .width(24)
+                      .height(24)
+                  }
+                  .width('100%')
+                  .height(64)
+                  .padding({ left: 16, right: 16 })
+                  .onClick(() => this.toggle(member.item.userId))
                 }
-                .width('100%')
-                .height(64)
-                .padding({ left: 16, right: 16 })
-                .onClick(() => this.toggle(user.userId))
-              }
-            }, (user: CallKitUserInfo) => user.userId)
+              })
+              .key((user: CallKitUserInfo) => user.userId)
+              .virtualScroll()
           }
           .layoutWeight(1)
           .divider({ strokeWidth: 0.5, color: '#E3E6E8', startMargin: 72, endMargin: 16 })
